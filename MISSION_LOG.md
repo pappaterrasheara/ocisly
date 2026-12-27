@@ -10,39 +10,43 @@ Everything done so far and everything left, in order. Check boxes off as you go.
   - [x] Fixed buttons on confirmed vs. pending dates, bigger text, phone detail screen, Add Date bar
   - [x] Pink planet orbiting the white rings
   - [x] Heart toggle component (white outline off, pink on)
+- [x] Wrote the project brief (CLAUDE.md)
 - [x] Accounts: GitHub, Supabase, Vercel
 - [x] Installed Git, VS Code, Node.js; allowed npm to run in PowerShell
+- [x] Made the `ocisly` project folder
+- [x] Phase 1 code written (screens with sample dates)
 
-## Phase 1: Look and layout ✓
+## Phase 1: Look and layout
 
-- [x] Screens with sample dates running on my laptop
-- [x] Laptop and phone layouts checked
-- [x] `ocisly` repository on GitHub, first commit pushed
+- [ ] Copy the phase 1 files into `ocisly`, run `npm install` and `npm run dev`
+- [ ] Check the laptop view: filters, picking a date, hearts, calendar, countdown, moving planet
+- [ ] Check the phone view (make the browser narrow, or use `npm run dev:phone`)
+- [ ] Create the `ocisly` repository on GitHub and make my first commit
+- [ ] Push it to GitHub
 
-## Phase 2: Accounts and real dates ✓
+## Before phase 2
 
-- [x] Supabase organization (Docking Port) and project created
-- [x] Project URL and publishable key saved in `.env.local`
-- [x] Phase 2 code copied in, `npm install` run
-- [x] Database set up (`database/001_planner.sql` and `002_permissions.sql` in the SQL Editor)
-- [x] "Confirm email" turned off in Supabase Authentication settings
-- [x] Created my account and started our planner
-- [x] Added, favorited and deleted a real date; sent a message
-- [x] Commit and push
-- [ ] Sent Luis the invite link and he joined (after phase 7, once it's online)
-- [ ] Optional: import old Base44 dates (export the CSVs first)
+- [ ] Export my old dates and messages from Base44 (Data › export each table as CSV), if I want to keep them
+
+## Phase 2: Accounts and real dates
+
+- [ ] Create the Supabase project (free plan)
+- [ ] Database tables and privacy rules (only Luis and I can see our dates)
+- [ ] Sign in with email
+- [ ] Invite link so Luis can join
+- [ ] Add, delete and favorite real dates; Plan this date again
+- [ ] Import the Base44 CSVs
+- [ ] Commit and push
 
 ## Phase 3: Proposals
 
-- [ ] Ran `database/003_proposals.sql` in the SQL Editor
-- [ ] Phase 3 code copied in
-- [ ] Tested with a second test account: proposed, countered, accepted
-- [ ] Deleted the test account in Supabase (Authentication > Users) so Luis's spot is free
+- [ ] Propose a time, accept it, or propose another time
+- [ ] Show whose turn it is
 - [ ] Commit and push
 
 ## Phase 4: Discussion
 
-- [ ] Messages show up live for both of us
+- [ ] Live chat on each date
 - [ ] Commit and push
 
 ## Phase 5: Weather
@@ -62,7 +66,6 @@ Everything done so far and everything left, in order. Check boxes off as you go.
 ## Phase 7: Launch
 
 - [ ] Deploy on Vercel (free address like ocisly.vercel.app)
-- [ ] Add the Vercel address to Supabase's allowed URLs
 - [ ] Add it to my Home Screen and Luis's
 - [ ] Commit and push
 
@@ -72,12 +75,12 @@ Everything done so far and everything left, in order. Check boxes off as you go.
 - [ ] Figma: move the heart component to a "Components" page
 - [ ] Apply for the GitHub Student Developer Pack (may include a free domain)
 - [ ] Custom domain (about $10–15 a year if not free)
+- [ ] Ask the school's Claude admin for Claude Code access
 - [ ] Turn on 2FA for Vercel
 
 ## Decisions
 
 - Everything stays on free plans.
-- Sign in with email and password (no email confirmation needed for just the two of us).
 - Phone notifications instead of text messages (texts cost money per message).
 - Reminders: the evening before at 7 PM and 2 hours before.
 - Temperatures in °C.
