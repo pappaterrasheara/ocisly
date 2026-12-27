@@ -1,0 +1,59 @@
+import type { Filter } from '../types';
+import { InviteIcon, PlusIcon } from './Icons';
+
+interface Props {
+  filter: Filter;
+  counts: Record<Filter, number>;
+  onFilterChange: (filter: Filter) => void;
+  onAddDate: () => void;
+  isPhone: boolean;
+}
+
+const filters: { id: Filter; label: string }[] = [
+  { id: 'pending', label: 'Pending' },
+  { id: 'confirmed', label: 'Confirmed' },
+  { id: 'all', label: 'All' },
+];
+
+export function Header({ filter, counts, onFilterChange, onAddDate, isPhone }: Props) {
+  const filterButtons = (
+    <nav className="filters" aria-label="Filter dates">
+      {filters.map((f) => (
+        <button
+          key={f.id}
+          type="button"
+          className={`filter ${filter === f.id ? 'filter--active' : ''}`}
+          aria-pressed={filter === f.id}
+          onClick={() => onFilterChange(f.id)}
+        >
+          {f.label} <span className="filter__count">{counts[f.id]}</span>
+        </button>
+      ))}
+    </nav>
+  );
+
+  return (
+    <header className="header">
+      <div className="header__bar">
+        <span className="logo">
+          Us, Planned <span className="logo__heart">♡</span>
+        </span>
+        {!isPhone && filterButtons}
+        <div className="header__actions">
+          {/* Invites get wired up in phase 2. */}
+          <button type="button" className="button button--outline" title="Invites arrive in phase 2">
+            <InviteIcon size={16} />
+            {!isPhone && 'Invite'}
+            {isPhone && <span className="visually-hidden">Invite</span>}
+          </button>
+          {!isPhone && (
+            <button type="button" className="button button--solid" onClick={onAddDate}>
+              <PlusIcon /> Add date
+            </button>
+          )}
+        </div>
+      </div>
+      {isPhone && filterButtons}
+    </header>
+  );
+}

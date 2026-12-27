@@ -1,0 +1,28 @@
+export type DateStatus = 'pending' | 'confirmed';
+
+export type Filter = 'all' | DateStatus;
+
+export interface Message {
+  id: string;
+  fromMe: boolean;
+  name: string;
+  body: string;
+  sentAt: string; // ISO date string
+}
+
+export interface Weather {
+  summary: string;
+  isWarning: boolean;
+}
+
+export interface PlannedDate {
+  id: string;
+  title: string;
+  status: DateStatus;
+  startsAt: string; // ISO date string
+  place: string;
+  isFavorite: boolean;
+  hasBeenDoneBefore: boolean;
+  weather: Weather | null; // null = forecast not out yet
+  messages: Message[];
+}

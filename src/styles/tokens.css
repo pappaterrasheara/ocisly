@@ -1,0 +1,36 @@
+/* Design tokens: the colors, font and spacing from the Figma design. */
+:root {
+  color-scheme: dark;
+
+  --bg: #050507;
+  --bg-alt: #0e0f13;
+  --surface: rgba(255, 255, 255, 0.03);
+  --surface-hover: rgba(255, 255, 255, 0.05);
+
+  --text: #f5f5f7;
+  --body: #c6c9d1;
+  --muted: #9a9fa9;
+  --decor: #5d626c; /* decoration only, never for words */
+
+  --line: rgba(255, 255, 255, 0.12);
+  --line-strong: rgba(255, 255, 255, 0.4);
+
+  --accent: #f4a7b9;
+  --accent-tint: rgba(244, 167, 185, 0.14);
+  --accent-line: rgba(244, 167, 185, 0.4);
+  --confirmed: #8fd3c7;
+  --pending: #f2b56b;
+  --pending-line: rgba(242, 181, 107, 0.5);
+
+  --font: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --tracking-label: 0.2em;
+
+  --page-pad: 48px;
+  --max-width: 1280px;
+}
+
+@media (max-width: 899px) {
+  :root {
+    --page-pad: 20px;
+  }
+}
