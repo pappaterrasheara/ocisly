@@ -205,8 +205,14 @@
   text-transform: uppercase;
 }
 
-.logo__heart {
-  color: var(--accent);
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo__mark {
+  flex: none;
 }
 
 .header__actions {

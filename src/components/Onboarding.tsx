@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { acceptInvite, createPlanner } from '../lib/api';
 import { supabase } from '../lib/supabase';
 import { OrbitBackdrop } from './OrbitBackdrop';
+import { LogoMark } from './LogoMark';
 
 interface Props {
   inviteCode: string; // from an invite link, or ''
@@ -36,7 +37,7 @@ export function Onboarding({ inviteCode, onDone }: Props) {
     <div className="screen">
       <OrbitBackdrop />
       <form className="panel" onSubmit={handleSubmit}>
-        <p className="logo">Us, Planned <span className="logo__heart">♡</span></p>
+        <p className="logo">Us, Planned <LogoMark /></p>
         <h1 className="panel__title">{choice === 'start' ? 'Start your planner' : 'Join a planner'}</h1>
 
         <div className="filters" role="group" aria-label="Start or join">

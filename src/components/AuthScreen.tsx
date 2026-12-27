@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import { OrbitBackdrop } from './OrbitBackdrop';
+import { LogoMark } from './LogoMark';
 
 export function AuthScreen() {
   const [mode, setMode] = useState<'signIn' | 'signUp'>('signIn');
@@ -33,7 +34,7 @@ export function AuthScreen() {
     <div className="screen">
       <OrbitBackdrop />
       <form className="panel" onSubmit={handleSubmit}>
-        <p className="logo">Us, Planned <span className="logo__heart">♡</span></p>
+        <p className="logo">Us, Planned <LogoMark /></p>
         <h1 className="panel__title">{mode === 'signIn' ? 'Sign in' : 'Create your account'}</h1>
 
         <label className="field">

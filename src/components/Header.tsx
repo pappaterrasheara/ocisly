@@ -1,5 +1,6 @@
 import type { Filter } from '../types';
 import { InviteIcon, PlusIcon, SignOutIcon } from './Icons';
+import { LogoMark } from './LogoMark';
 
 interface Props {
   filter: Filter;
@@ -39,7 +40,7 @@ export function Header({ filter, counts, onFilterChange, onAddDate, showInvite, 
     <header className="header">
       <div className="header__bar">
         <span className="logo">
-          Us, Planned <span className="logo__heart">♡</span>
+          Us, Planned <LogoMark />
         </span>
         {!isPhone && filterButtons}
         <div className="header__actions">

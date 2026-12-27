@@ -6,6 +6,7 @@ import { useSession } from './hooks/useSession';
 import { AuthScreen } from './components/AuthScreen';
 import { Onboarding } from './components/Onboarding';
 import { Planner } from './components/Planner';
+import { LogoMark } from './components/LogoMark';
 
 // An invite link looks like https://…/?invite=AB12CD34
 const inviteFromLink = new URLSearchParams(window.location.search).get('invite') ?? '';
@@ -60,7 +61,7 @@ function Message({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="screen">
       <div className="panel">
-        <p className="logo">Us, Planned <span className="logo__heart">♡</span></p>
+        <p className="logo">Us, Planned <LogoMark /></p>
         <h1 className="panel__title">{title}</h1>
         {children && <p className="dialog__text">{children}</p>}
       </div>
