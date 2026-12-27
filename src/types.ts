@@ -23,6 +23,18 @@ export interface PlannedDate {
   place: string;
   isFavorite: boolean;
   hasBeenDoneBefore: boolean;
-  weather: Weather | null; // null = forecast not out yet
+  weather: Weather | null; // null = forecast not out yet (real weather comes in phase 5)
   messages: Message[];
+}
+
+export interface Person {
+  userId: string;
+  displayName: string;
+}
+
+export interface Membership {
+  coupleId: string;
+  seasonLabel: string | null;
+  me: Person;
+  partner: Person | null;
 }

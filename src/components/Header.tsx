@@ -1,11 +1,14 @@
 import type { Filter } from '../types';
-import { InviteIcon, PlusIcon } from './Icons';
+import { InviteIcon, PlusIcon, SignOutIcon } from './Icons';
 
 interface Props {
   filter: Filter;
   counts: Record<Filter, number>;
   onFilterChange: (filter: Filter) => void;
   onAddDate: () => void;
+  showInvite: boolean;
+  onInvite: () => void;
+  onSignOut: () => void;
   isPhone: boolean;
 }
 
@@ -15,7 +18,7 @@ const filters: { id: Filter; label: string }[] = [
   { id: 'all', label: 'All' },
 ];
 
-export function Header({ filter, counts, onFilterChange, onAddDate, isPhone }: Props) {
+export function Header({ filter, counts, onFilterChange, onAddDate, showInvite, onInvite, onSignOut, isPhone }: Props) {
   const filterButtons = (
     <nav className="filters" aria-label="Filter dates">
       {filters.map((f) => (
@@ -40,17 +43,20 @@ export function Header({ filter, counts, onFilterChange, onAddDate, isPhone }: P
         </span>
         {!isPhone && filterButtons}
         <div className="header__actions">
-          {/* Invites get wired up in phase 2. */}
-          <button type="button" className="button button--outline" title="Invites arrive in phase 2">
-            <InviteIcon size={16} />
-            {!isPhone && 'Invite'}
-            {isPhone && <span className="visually-hidden">Invite</span>}
-          </button>
+          {showInvite && (
+            <button type="button" className="button button--outline header__invite" onClick={onInvite}>
+              <InviteIcon size={16} />
+              {isPhone ? <span className="visually-hidden">Invite</span> : 'Invite'}
+            </button>
+          )}
           {!isPhone && (
             <button type="button" className="button button--solid" onClick={onAddDate}>
               <PlusIcon /> Add date
             </button>
           )}
+          <button type="button" className="icon-button" aria-label="Sign out" title="Sign out" onClick={onSignOut}>
+            <SignOutIcon />
+          </button>
         </div>
       </div>
       {isPhone && filterButtons}

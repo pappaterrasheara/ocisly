@@ -8,7 +8,7 @@ import { OrbitBackdrop } from './OrbitBackdrop';
 import { WeatherChip } from './WeatherBox';
 
 interface Props {
-  season: string;
+  season: string | null;
   nextDate: PlannedDate | null;
   dates: PlannedDate[];
   selected: PlannedDate | null;
@@ -24,7 +24,7 @@ export function Hero({ season, nextDate, dates, selected, onSelect, isPhone }: P
       <OrbitBackdrop />
       <div className="hero__inner">
         <div className="hero__next">
-          <p className="label">{season}</p>
+          {season && <p className="label">{season}</p>}
           {nextDate ? (
             <>
               <div>

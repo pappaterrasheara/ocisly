@@ -1,0 +1,146 @@
+// Every read and write to the database goes through this file.
+import { supabase } from './supabase';
+import type { Membership, PlannedDate, Person } from '../types';
+
+interface DateRow {
+  id: string;
+  title: string;
+  status: 'pending' | 'confirmed';
+  starts_at: string;
+  location_name: string;
+  is_favorite: boolean;
+  previous_date_id: string | null;
+  messages: MessageRow[] | null;
+}
+
+interface MessageRow {
+  id: string;
+  user_id: string;
+  body: string;
+  created_at: string;
+}
+
+const dateColumns = 'id, title, status, starts_at, location_name, is_favorite, previous_date_id, messages(id, user_id, body, created_at)';
+
+const timezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+// Database errors come back as objects; this turns them into normal errors with readable text.
+function check<T>(result: { data: T; error: { message: string } | null }): T {
+  if (result.error) throw new Error(result.error.message);
+  return result.data;
+}
+
+export function toPlannedDate(row: DateRow, membership: Membership): PlannedDate {
+  const nameFor = (userId: string) =>
+    userId === membership.me.userId ? membership.me.displayName : membership.partner?.displayName ?? 'Someone';
+  const messages = [...(row.messages ?? [])].sort((a, b) => a.created_at.localeCompare(b.created_at));
+
+  return {
+    id: row.id,
+    title: row.title,
+    status: row.status,
+    startsAt: row.starts_at,
+    place: row.location_name,
+    isFavorite: row.is_favorite,
+    hasBeenDoneBefore: row.previous_date_id !== null,
+    weather: null,
+    messages: messages.map((m) => ({
+      id: m.id,
+      fromMe: m.user_id === membership.me.userId,
+      name: nameFor(m.user_id),
+      body: m.body,
+      sentAt: m.created_at,
+    })),
+  };
+}
+
+// ---------- Planner membership ----------
+
+export async function getMembership(userId: string): Promise<Membership | null> {
+  const mine = check(await supabase.from('members').select('couple_id').eq('user_id', userId).maybeSingle());
+  if (!mine) return null;
+
+  const [members, couple] = await Promise.all([
+    supabase.from('members').select('user_id, display_name').eq('couple_id', mine.couple_id),
+    supabase.from('couples').select('season_label').eq('id', mine.couple_id).single(),
+  ]);
+  const people: Person[] = (check(members) ?? []).map((m) => ({ userId: m.user_id, displayName: m.display_name }));
+
+  return {
+    coupleId: mine.couple_id,
+    seasonLabel: check(couple)?.season_label ?? null,
+    me: people.find((p) => p.userId === userId)!,
+    partner: people.find((p) => p.userId !== userId) ?? null,
+  };
+}
+
+export async function createPlanner(displayName: string, seasonLabel: string) {
+  check(await supabase.rpc('create_planner', { p_display_name: displayName, p_season_label: seasonLabel, p_timezone: timezone() }));
+}
+
+export async function acceptInvite(code: string, displayName: string) {
+  check(await supabase.rpc('accept_invite', { p_code: code, p_display_name: displayName, p_timezone: timezone() }));
+}
+
+export async function createInvite(): Promise<string> {
+  return check(await supabase.rpc('create_invite')) as string;
+}
+
+// ---------- Dates ----------
+
+export async function listDates(membership: Membership): Promise<PlannedDate[]> {
+  const rows = check(
+    await supabase.from('dates').select(dateColumns).eq('couple_id', membership.coupleId).order('starts_at'),
+  ) as unknown as DateRow[];
+  return rows.map((row) => toPlannedDate(row, membership));
+}
+
+export interface NewDate {
+  title: string;
+  startsAt: string;
+  place: string;
+  previousDateId: string | null;
+}
+
+export async function addDate(membership: Membership, date: NewDate): Promise<PlannedDate> {
+  const row = check(
+    await supabase
+      .from('dates')
+      .insert({
+        couple_id: membership.coupleId,
+        title: date.title,
+        starts_at: date.startsAt,
+        location_name: date.place,
+        previous_date_id: date.previousDateId,
+      })
+      .select(dateColumns)
+      .single(),
+  ) as unknown as DateRow;
+  return toPlannedDate(row, membership);
+}
+
+export interface DateChanges {
+  status?: 'pending' | 'confirmed';
+  startsAt?: string;
+  isFavorite?: boolean;
+}
+
+export async function updateDate(id: string, changes: DateChanges) {
+  const patch: Record<string, unknown> = {};
+  if (changes.status !== undefined) patch.status = changes.status;
+  if (changes.startsAt !== undefined) patch.starts_at = changes.startsAt;
+  if (changes.isFavorite !== undefined) patch.is_favorite = changes.isFavorite;
+  check(await supabase.from('dates').update(patch).eq('id', id));
+}
+
+export async function deleteDate(id: string) {
+  check(await supabase.from('dates').delete().eq('id', id));
+}
+
+// ---------- Messages ----------
+
+export async function sendMessage(dateId: string, body: string): Promise<MessageRow> {
+  return check(
+    await supabase.from('messages').insert({ date_id: dateId, body }).select('id, user_id, body, created_at').single(),
+  ) as MessageRow;
+}
