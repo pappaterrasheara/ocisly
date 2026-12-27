@@ -23,10 +23,10 @@ Everything done so far and everything left, in order. Check boxes off as you go.
 
 - [x] Supabase organization (Docking Port) and project created
 - [x] Project URL and publishable key saved in `.env.local`
-- [ ] Phase 2 code copied in, `npm install` run
-- [ ] Database set up (ran `database/001_planner.sql` in the SQL Editor)
-- [ ] "Confirm email" turned off in Supabase Authentication settings
-- [ ] Created my account and started our planner
+- [X] Phase 2 code copied in, `npm install` run
+- [X] Database set up (ran `database/001_planner.sql` in the SQL Editor)
+- [X] "Confirm email" turned off in Supabase Authentication settings
+- [X] Created my account and started our planner
 - [ ] Sent Luis the invite link and he joined
 - [ ] Added, favorited and deleted a real date; sent a message
 - [ ] Commit and push
