@@ -27,10 +27,10 @@ Everything done so far and everything left, in order. Check boxes off as you go.
 - [X] Database set up (ran `database/001_planner.sql` in the SQL Editor)
 - [X] "Confirm email" turned off in Supabase Authentication settings
 - [X] Created my account and started our planner
-- [ ] Sent Luis the invite link and he joined
-- [ ] Added, favorited and deleted a real date; sent a message
-- [ ] Commit and push
-- [ ] Optional: import old Base44 dates (export the CSVs first)
+- [X] Sent Luis the invite link and he joined
+- [X] Added, favorited and deleted a real date; sent a message
+- [X] Commit and push
+- [ ] Import old Base44 dates (export the CSVs first)
 
 ## Phase 3: Proposals
 
