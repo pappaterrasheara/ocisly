@@ -993,3 +993,61 @@
     max-width: 85%;
   }
 }
+
+/* ---------- Proposals ---------- */
+
+.turn-tag {
+  padding: 2px 7px;
+  border: 1px solid var(--accent-line);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history__title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.history__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.history__item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 8px 12px;
+  border-left: 2px solid var(--line);
+  color: var(--body);
+  font-size: 14px;
+}
+
+.history__status {
+  color: var(--muted);
+}
+
+.history__status--open {
+  color: var(--pending);
+}
+
+.history__status--accepted {
+  color: var(--confirmed);
+}

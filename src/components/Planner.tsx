@@ -63,14 +63,11 @@ export function Planner({ membership }: { membership: Membership }) {
   const nextDate = sorted.find((d) => d.status === 'confirmed' && new Date(d.startsAt).getTime() > Date.now()) ?? null;
   const selected = dates.find((d) => d.id === selectedId) ?? null;
 
-  // Change the screen right away, then save to the database.
-  const changeDate = (id: string, changes: api.DateChanges, local: Partial<PlannedDate>) => {
-    setDates((all) => all.map((d) => (d.id === id ? { ...d, ...local } : d)));
-    run(() => api.updateDate(id, changes));
+  // Change the heart right away, then save it.
+  const toggleFavorite = (date: PlannedDate) => {
+    setDates((all) => all.map((d) => (d.id === date.id ? { ...d, isFavorite: !date.isFavorite } : d)));
+    run(() => api.setFavorite(date.id, !date.isFavorite));
   };
-
-  const toggleFavorite = (date: PlannedDate) =>
-    changeDate(date.id, { isFavorite: !date.isFavorite }, { isFavorite: !date.isFavorite });
 
   const selectDate = (id: string) => {
     setSelectedId(id);
@@ -97,7 +94,10 @@ export function Planner({ membership }: { membership: Membership }) {
     setDialogMode(null);
     if (mode === 'time' && selected) {
       // A new time makes the date pending again until the other person accepts.
-      changeDate(selected.id, { startsAt: values.startsAt, status: 'pending' }, { startsAt: values.startsAt, status: 'pending' });
+      run(async () => {
+        await api.proposeTime(selected.id, values.startsAt);
+        await load();
+      });
       return;
     }
     run(async () => {
@@ -117,7 +117,13 @@ export function Planner({ membership }: { membership: Membership }) {
       date={selected}
       onToggleFavorite={() => toggleFavorite(selected)}
       onDelete={() => removeDate(selected)}
-      onAccept={() => changeDate(selected.id, { status: 'confirmed' }, { status: 'confirmed' })}
+      partnerName={membership.partner?.displayName ?? null}
+      onAccept={() =>
+        run(async () => {
+          await api.acceptProposal(selected.id);
+          await load();
+        })
+      }
       onChangeTime={() => setDialogMode('time')}
       onPlanAgain={() => setDialogMode('again')}
       onSendMessage={(body) => sendMessage(selected, body)}

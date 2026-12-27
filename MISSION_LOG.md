@@ -19,23 +19,25 @@ Everything done so far and everything left, in order. Check boxes off as you go.
 - [x] Laptop and phone layouts checked
 - [x] `ocisly` repository on GitHub, first commit pushed
 
-## Phase 2: Accounts and real dates
+## Phase 2: Accounts and real dates ✓
 
 - [x] Supabase organization (Docking Port) and project created
 - [x] Project URL and publishable key saved in `.env.local`
-- [ ] Phase 2 code copied in, `npm install` run
-- [ ] Database set up (ran `database/001_planner.sql` in the SQL Editor)
-- [ ] "Confirm email" turned off in Supabase Authentication settings
-- [ ] Created my account and started our planner
-- [ ] Sent Luis the invite link and he joined
-- [ ] Added, favorited and deleted a real date; sent a message
-- [ ] Commit and push
+- [x] Phase 2 code copied in, `npm install` run
+- [x] Database set up (`database/001_planner.sql` and `002_permissions.sql` in the SQL Editor)
+- [x] "Confirm email" turned off in Supabase Authentication settings
+- [x] Created my account and started our planner
+- [x] Added, favorited and deleted a real date; sent a message
+- [x] Commit and push
+- [ ] Sent Luis the invite link and he joined (after phase 7, once it's online)
 - [ ] Optional: import old Base44 dates (export the CSVs first)
 
 ## Phase 3: Proposals
 
-- [ ] Propose a time, accept it, or propose another time
-- [ ] Show whose turn it is
+- [ ] Ran `database/003_proposals.sql` in the SQL Editor
+- [ ] Phase 3 code copied in
+- [ ] Tested with a second test account: proposed, countered, accepted
+- [ ] Deleted the test account in Supabase (Authentication > Users) so Luis's spot is free
 - [ ] Commit and push
 
 ## Phase 4: Discussion

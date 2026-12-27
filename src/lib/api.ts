@@ -1,6 +1,6 @@
 // Every read and write to the database goes through this file.
 import { supabase } from './supabase';
-import type { Membership, PlannedDate, Person } from '../types';
+import type { Membership, PlannedDate, Person, Turn } from '../types';
 
 interface DateRow {
   id: string;
@@ -11,6 +11,7 @@ interface DateRow {
   is_favorite: boolean;
   previous_date_id: string | null;
   messages: MessageRow[] | null;
+  proposals: ProposalRow[] | null;
 }
 
 interface MessageRow {
@@ -20,7 +21,17 @@ interface MessageRow {
   created_at: string;
 }
 
-const dateColumns = 'id, title, status, starts_at, location_name, is_favorite, previous_date_id, messages(id, user_id, body, created_at)';
+interface ProposalRow {
+  id: string;
+  proposed_by: string;
+  starts_at: string;
+  status: 'open' | 'accepted' | 'replaced';
+  created_at: string;
+}
+
+const dateColumns =
+  'id, title, status, starts_at, location_name, is_favorite, previous_date_id, ' +
+  'messages(id, user_id, body, created_at), proposals(id, proposed_by, starts_at, status, created_at)';
 
 const timezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -30,10 +41,22 @@ function check<T>(result: { data: T; error: { message: string } | null }): T {
   return result.data;
 }
 
+const byCreatedAt = <T extends { created_at: string }>(rows: T[] | null) =>
+  [...(rows ?? [])].sort((a, b) => a.created_at.localeCompare(b.created_at));
+
 export function toPlannedDate(row: DateRow, membership: Membership): PlannedDate {
   const nameFor = (userId: string) =>
     userId === membership.me.userId ? membership.me.displayName : membership.partner?.displayName ?? 'Someone';
-  const messages = [...(row.messages ?? [])].sort((a, b) => a.created_at.localeCompare(b.created_at));
+
+  const proposals = byCreatedAt(row.proposals).map((p) => ({
+    id: p.id,
+    byMe: p.proposed_by === membership.me.userId,
+    name: nameFor(p.proposed_by),
+    startsAt: p.starts_at,
+    status: p.status,
+  }));
+  const waiting = proposals.find((p) => p.status === 'open');
+  const turn: Turn = row.status === 'pending' && waiting ? (waiting.byMe ? 'theirs' : 'mine') : 'none';
 
   return {
     id: row.id,
@@ -44,13 +67,15 @@ export function toPlannedDate(row: DateRow, membership: Membership): PlannedDate
     isFavorite: row.is_favorite,
     hasBeenDoneBefore: row.previous_date_id !== null,
     weather: null,
-    messages: messages.map((m) => ({
+    messages: byCreatedAt(row.messages).map((m) => ({
       id: m.id,
       fromMe: m.user_id === membership.me.userId,
       name: nameFor(m.user_id),
       body: m.body,
       sentAt: m.created_at,
     })),
+    proposals,
+    turn,
   };
 }
 
@@ -102,8 +127,9 @@ export interface NewDate {
   previousDateId: string | null;
 }
 
+// Adding a date also creates its first proposal in the database, so the new date is read back afterwards.
 export async function addDate(membership: Membership, date: NewDate): Promise<PlannedDate> {
-  const row = check(
+  const created = check(
     await supabase
       .from('dates')
       .insert({
@@ -113,28 +139,29 @@ export async function addDate(membership: Membership, date: NewDate): Promise<Pl
         location_name: date.place,
         previous_date_id: date.previousDateId,
       })
-      .select(dateColumns)
+      .select('id')
       .single(),
-  ) as unknown as DateRow;
+  );
+  const row = check(await supabase.from('dates').select(dateColumns).eq('id', created!.id).single()) as unknown as DateRow;
   return toPlannedDate(row, membership);
 }
 
-export interface DateChanges {
-  status?: 'pending' | 'confirmed';
-  startsAt?: string;
-  isFavorite?: boolean;
-}
-
-export async function updateDate(id: string, changes: DateChanges) {
-  const patch: Record<string, unknown> = {};
-  if (changes.status !== undefined) patch.status = changes.status;
-  if (changes.startsAt !== undefined) patch.starts_at = changes.startsAt;
-  if (changes.isFavorite !== undefined) patch.is_favorite = changes.isFavorite;
-  check(await supabase.from('dates').update(patch).eq('id', id));
+export async function setFavorite(id: string, isFavorite: boolean) {
+  check(await supabase.from('dates').update({ is_favorite: isFavorite }).eq('id', id));
 }
 
 export async function deleteDate(id: string) {
   check(await supabase.from('dates').delete().eq('id', id));
+}
+
+// ---------- Proposals ----------
+
+export async function proposeTime(dateId: string, startsAt: string) {
+  check(await supabase.rpc('propose_time', { p_date_id: dateId, p_starts_at: startsAt }));
+}
+
+export async function acceptProposal(dateId: string) {
+  check(await supabase.rpc('accept_proposal', { p_date_id: dateId }));
 }
 
 // ---------- Messages ----------

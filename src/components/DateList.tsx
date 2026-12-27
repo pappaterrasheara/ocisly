@@ -38,6 +38,7 @@ export function DateList({ dates, selectedId, showSelection, onSelect, onToggleF
                     <span className="date-row__meta">
                       <StatusChip status={date.status} />
                       {formatTime(date.startsAt)}
+                      {date.turn === 'mine' && <span className="turn-tag">Your turn</span>}
                     </span>
                   </span>
                 </button>

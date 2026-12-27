@@ -20,7 +20,7 @@ interface Props {
 const copy: Record<DialogMode, { heading: string; save: string }> = {
   new: { heading: 'Add a date', save: 'Send proposal' },
   again: { heading: 'Plan this date again', save: 'Send proposal' },
-  time: { heading: 'Propose another time', save: 'Send new time' },
+  time: { heading: 'Propose a new time', save: 'Send new time' },
 };
 
 export function DateDialog({ mode, date, onSave, onClose }: Props) {

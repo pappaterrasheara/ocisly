@@ -1,4 +1,4 @@
-﻿-- Lets signed-in people use the tables (the privacy rules in 001 still decide which rows they can see).
+-- Lets signed-in people use the tables (the privacy rules in 001 still decide which rows they can see).
 -- Run once in Supabase: SQL Editor > New query > paste > Run.
 
 grant usage on schema public to authenticated;
