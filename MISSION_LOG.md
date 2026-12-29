@@ -31,7 +31,7 @@ Everything done so far and everything left, in order. Check boxes off as you go.
 - [x] Ran `database/003_proposals.sql`
 - [x] Only the other person can accept; whose turn it is; time history
 - [x] Commit and push
-- [ ] Try a real back-and-forth with Luis once he joins
+- [X] Try a real back-and-forth with Luis once he joins
 
 ## Online ✓
 
@@ -40,7 +40,7 @@ Everything done so far and everything left, in order. Check boxes off as you go.
 - [ ] Supabase Site URL set to the Vercel address (Authentication > URL Configuration)
 - [x] Ringed heart logo in the tab and header
 - [x] Sent Luis the invite link
-- [ ] Luis created his account and joined
+- [X] Luis created his account and joined
 
 ## Phase 4: Live updates ✓
 
@@ -57,28 +57,28 @@ Everything done so far and everything left, in order. Check boxes off as you go.
 - [x] Real forecast for each date's city and hour; "Forecast not out yet" when it's too far away
 - [x] Forecast shown in the Add date form before sending
 - [x] Commit and push
-- [ ] Picked our home city (first city chosen on any date becomes it)
+- [X] Picked our home city (first city chosen on any date becomes it)
 
 ## Phase 6: Phone app and notifications
 
-- [ ] Phase 6 code copied in
-- [ ] Notification keys made (`npx web-push generate-vapid-keys`); public key in `.env.local` and Vercel
-- [ ] Ran `database/006_notifications.sql`
-- [ ] `notify` Edge Function deployed in Supabase, with "Verify JWT" turned off
-- [ ] Edge Function secrets added: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, CRON_SECRET
-- [ ] Ran `database/007_reminder_schedule.sql` with my CRON_SECRET pasted in
-- [ ] Commit and push
-- [ ] Added to my Home Screen, turned notifications on, test notification arrived
-- [ ] Luis added it to his Home Screen and turned notifications on
+- [X] Phase 6 code copied in
+- [X] Notification keys made (`npx web-push generate-vapid-keys`); public key in `.env.local` and Vercel
+- [X] Ran `database/006_notifications.sql`
+- [X] `notify` Edge Function deployed in Supabase, with "Verify JWT" turned off
+- [X] Edge Function secrets added: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, CRON_SECRET
+- [X] Ran `database/007_reminder_schedule.sql` with my CRON_SECRET pasted in
+- [X] Commit and push
+- [X] Added to my Home Screen, turned notifications on, test notification arrived
+- [X] Luis added it to his Home Screen and turned notifications on
 
 ## Optional
 
-- [ ] Import old Base44 dates (export the CSVs first)
-- [ ] A nicer free address than ocisly-one.vercel.app (Vercel > Settings > Domains)
-- [ ] Apply for the GitHub Student Developer Pack (may include a free domain)
-- [ ] Custom domain (about $10–15 a year if not free)
-- [ ] Turn on 2FA for Vercel
-- [ ] Figma: move the heart component to a "Components" page
+- [X] Import old Base44 dates (export the CSVs first)
+- [X] A nicer free address than ocisly-one.vercel.app (Vercel > Settings > Domains)
+- [X] Apply for the GitHub Student Developer Pack (may include a free domain)
+- [X] Custom domain (about $10–15 a year if not free)
+- [X] Turn on 2FA for Vercel
+- [X] Figma: move the heart component to a "Components" page
 
 ## Decisions
 
