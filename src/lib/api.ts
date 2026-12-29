@@ -1,6 +1,6 @@
 // Every read and write to the database goes through this file.
 import { supabase } from './supabase';
-import type { Membership, Message, PlannedDate, Person, Turn } from '../types';
+import type { Membership, Message, Place, PlannedDate, Person, Turn } from '../types';
 
 interface DateRow {
   id: string;
@@ -10,6 +10,9 @@ interface DateRow {
   location_name: string;
   is_favorite: boolean;
   previous_date_id: string | null;
+  city: string | null;
+  latitude: number | null;
+  longitude: number | null;
   messages: MessageRow[] | null;
   proposals: ProposalRow[] | null;
 }
@@ -31,7 +34,7 @@ interface ProposalRow {
 }
 
 const dateColumns =
-  'id, title, status, starts_at, location_name, is_favorite, previous_date_id, ' +
+  'id, title, status, starts_at, location_name, is_favorite, previous_date_id, city, latitude, longitude, ' +
   'messages(id, user_id, body, created_at), proposals(id, proposed_by, starts_at, status, created_at)';
 
 const timezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -78,11 +81,19 @@ export function toPlannedDate(row: DateRow, membership: Membership): PlannedDate
     place: row.location_name,
     isFavorite: row.is_favorite,
     hasBeenDoneBefore: row.previous_date_id !== null,
-    weather: null,
+    city: row.city && row.latitude !== null && row.longitude !== null
+      ? { name: row.city, latitude: row.latitude, longitude: row.longitude }
+      : null,
+    weather: { state: 'loading' },
     messages: byCreatedAt(row.messages).map((m) => toMessage(m, membership)),
     proposals,
     turn,
   };
+}
+
+function toPlace(row: { weather_place: string | null; weather_latitude: number | null; weather_longitude: number | null } | null): Place | null {
+  if (!row?.weather_place || row.weather_latitude === null || row.weather_longitude === null) return null;
+  return { name: row.weather_place, latitude: row.weather_latitude, longitude: row.weather_longitude };
 }
 
 // ---------- Planner membership ----------
@@ -93,13 +104,14 @@ export async function getMembership(userId: string): Promise<Membership | null> 
 
   const [members, couple] = await Promise.all([
     supabase.from('members').select('user_id, display_name').eq('couple_id', mine.couple_id),
-    supabase.from('couples').select('season_label').eq('id', mine.couple_id).single(),
+    supabase.from('couples').select('season_label, weather_place, weather_latitude, weather_longitude').eq('id', mine.couple_id).single(),
   ]);
   const people: Person[] = (check(members) ?? []).map((m) => ({ userId: m.user_id, displayName: m.display_name }));
 
   return {
     coupleId: mine.couple_id,
     seasonLabel: check(couple)?.season_label ?? null,
+    homeCity: toPlace(check(couple)),
     me: people.find((p) => p.userId === userId)!,
     partner: people.find((p) => p.userId !== userId) ?? null,
   };
@@ -130,6 +142,7 @@ export interface NewDate {
   title: string;
   startsAt: string;
   place: string;
+  city: Place | null;
   previousDateId: string | null;
 }
 
@@ -143,6 +156,9 @@ export async function addDate(membership: Membership, date: NewDate): Promise<Pl
         title: date.title,
         starts_at: date.startsAt,
         location_name: date.place,
+        city: date.city?.name ?? null,
+        latitude: date.city?.latitude ?? null,
+        longitude: date.city?.longitude ?? null,
         previous_date_id: date.previousDateId,
       })
       .select('id')
@@ -154,6 +170,19 @@ export async function addDate(membership: Membership, date: NewDate): Promise<Pl
 
 export async function setFavorite(id: string, isFavorite: boolean) {
   check(await supabase.from('dates').update({ is_favorite: isFavorite }).eq('id', id));
+}
+
+export async function setDateCity(id: string, city: Place) {
+  check(await supabase.from('dates').update({ city: city.name, latitude: city.latitude, longitude: city.longitude }).eq('id', id));
+}
+
+export async function setHomeCity(coupleId: string, city: Place) {
+  check(
+    await supabase
+      .from('couples')
+      .update({ weather_place: city.name, weather_latitude: city.latitude, weather_longitude: city.longitude })
+      .eq('id', coupleId),
+  );
 }
 
 export async function deleteDate(id: string) {

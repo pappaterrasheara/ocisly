@@ -42,19 +42,21 @@ Everything done so far and everything left, in order. Check boxes off as you go.
 - [x] Sent Luis the invite link
 - [ ] Luis created his account and joined
 
-## Phase 4: Live updates
+## Phase 4: Live updates ✓
 
-- [ ] Ran `database/004_live_updates.sql`
-- [ ] Phase 4 code copied in
-- [ ] Messages, new dates and accepted times show up for both of us without refreshing
-- [ ] Pink dot on dates with messages I haven't read
-- [ ] Commit and push
+- [x] Ran `database/004_live_updates.sql`
+- [x] Phase 4 code copied in
+- [x] Messages, new dates and accepted times show up for both of us without refreshing
+- [x] Pink dot on dates with messages I haven't read
+- [x] Commit and push
 
 ## Phase 5: Weather
 
-- [ ] Real forecast for the date's place and hour (Open-Meteo, free)
-- [ ] Weather shown before sending a proposal
-- [ ] Updates on its own when the forecast changes; "Forecast not out yet" when it's too far away
+- [ ] Ran `database/005_weather_places.sql`
+- [ ] Phase 5 code copied in
+- [ ] Picked our home city (first city chosen on any date becomes it)
+- [ ] Real forecast for each date's city and hour; "Forecast not out yet" when it's too far away
+- [ ] Forecast shown in the Add date form before sending
 - [ ] Commit and push
 
 ## Phase 6: Phone app and notifications

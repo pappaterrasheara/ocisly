@@ -1070,3 +1070,66 @@
   box-shadow: 0 0 8px rgba(244, 167, 185, 0.6);
   vertical-align: middle;
 }
+
+/* ---------- Weather ---------- */
+
+.weather__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.weather__change {
+  flex: none;
+  min-height: 36px;
+  font-size: 14px;
+}
+
+.city-picker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.city-picker__hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.city-picker__results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.city-picker__option {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--body);
+  font-size: 15px;
+  text-align: left;
+}
+
+.city-picker__option:hover,
+.city-picker__option:focus-visible {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.dialog__weather {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--body);
+  font-size: 15px;
+}
+
+.dialog__weather--warning {
+  color: var(--pending);
+}

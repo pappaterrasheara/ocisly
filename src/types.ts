@@ -10,10 +10,18 @@ export interface Message {
   sentAt: string; // ISO date string
 }
 
-export interface Weather {
-  summary: string;
-  isWarning: boolean;
+export interface Place {
+  name: string;
+  latitude: number;
+  longitude: number;
 }
+
+export type WeatherInfo =
+  | { state: 'loading' }
+  | { state: 'ready'; summary: string; isWarning: boolean; place: string; updatedAt: string }
+  | { state: 'later' } // more than about two weeks away
+  | { state: 'unavailable' }
+  | { state: 'no-place' };
 
 export interface Proposal {
   id: string;
@@ -34,7 +42,8 @@ export interface PlannedDate {
   place: string;
   isFavorite: boolean;
   hasBeenDoneBefore: boolean;
-  weather: Weather | null; // null = forecast not out yet (real weather comes in phase 5)
+  city: Place | null; // where the weather comes from; null = use the planner's home city
+  weather: WeatherInfo;
   messages: Message[];
   proposals: Proposal[]; // oldest first
   turn: Turn;
@@ -48,6 +57,7 @@ export interface Person {
 export interface Membership {
   coupleId: string;
   seasonLabel: string | null;
+  homeCity: Place | null;
   me: Person;
   partner: Person | null;
 }

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Filter, Membership, PlannedDate } from '../types';
+import type { Filter, Membership, Place, PlannedDate } from '../types';
 import * as api from '../lib/api';
 import { supabase } from '../lib/supabase';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useLiveUpdates } from '../hooks/useLiveUpdates';
+import { useWeather } from '../hooks/useWeather';
 import { readSeen, writeSeen, type Seen } from '../lib/seen';
 import { Header } from './Header';
 import { Hero } from './Hero';
@@ -11,6 +12,7 @@ import { DateList } from './DateList';
 import { DateDetail } from './DateDetail';
 import { DateDialog, type DialogMode, type DialogValues } from './DateDialog';
 import { InviteDialog } from './InviteDialog';
+import { CityDialog } from './CityDialog';
 import { BackIcon, PlusIcon } from './Icons';
 
 export function Planner({ membership }: { membership: Membership }) {
@@ -25,6 +27,8 @@ export function Planner({ membership }: { membership: Membership }) {
   const [dialogMode, setDialogMode] = useState<DialogMode | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [seen, setSeen] = useState<Seen | null>(() => readSeen());
+  const [homeCity, setHomeCity] = useState<Place | null>(membership.homeCity);
+  const [cityOpen, setCityOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -64,9 +68,14 @@ export function Planner({ membership }: { membership: Membership }) {
     }
   };
 
+  const weather = useWeather(dates, homeCity);
+  const withWeather = useMemo(
+    () => dates.map((d) => ({ ...d, weather: weather[d.id] ?? d.weather })),
+    [dates, weather],
+  );
   const sorted = useMemo(
-    () => [...dates].sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()),
-    [dates],
+    () => [...withWeather].sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()),
+    [withWeather],
   );
   const visible = sorted.filter((d) => filter === 'all' || d.status === filter);
   const counts: Record<Filter, number> = {
@@ -75,7 +84,7 @@ export function Planner({ membership }: { membership: Membership }) {
     confirmed: dates.filter((d) => d.status === 'confirmed').length,
   };
   const nextDate = sorted.find((d) => d.status === 'confirmed' && new Date(d.startsAt).getTime() > Date.now()) ?? null;
-  const selected = dates.find((d) => d.id === selectedId) ?? null;
+  const selected = withWeather.find((d) => d.id === selectedId) ?? null;
 
   // Change the heart right away, then save it.
   const toggleFavorite = (date: PlannedDate) => {
@@ -148,10 +157,28 @@ export function Planner({ membership }: { membership: Membership }) {
         title: values.title,
         startsAt: values.startsAt,
         place: values.place,
+        city: values.city,
         previousDateId: mode === 'again' && selected ? selected.id : null,
       });
+      if (!homeCity && values.city) await saveHomeCity(values.city);
       setDates((all) => [...all, created]);
       setSelectedId(created.id);
+    });
+  };
+
+  // The first city anyone picks becomes the planner's home city, used for dates without their own.
+  const saveHomeCity = async (city: Place) => {
+    setHomeCity(city);
+    await api.setHomeCity(membership.coupleId, city);
+  };
+
+  const saveDateCity = (city: Place) => {
+    setCityOpen(false);
+    if (!selected) return;
+    setDates((all) => all.map((d) => (d.id === selected.id ? { ...d, city } : d)));
+    run(async () => {
+      await api.setDateCity(selected.id, city);
+      if (!homeCity) await saveHomeCity(city);
     });
   };
 
@@ -170,6 +197,7 @@ export function Planner({ membership }: { membership: Membership }) {
       onChangeTime={() => setDialogMode('time')}
       onPlanAgain={() => setDialogMode('again')}
       onSendMessage={(body) => sendMessage(selected, body)}
+      onChooseCity={() => setCityOpen(true)}
     />
   );
 
@@ -178,10 +206,12 @@ export function Planner({ membership }: { membership: Membership }) {
       <DateDialog
         mode={dialogMode}
         date={dialogMode === 'new' ? null : selected}
+        homeCity={homeCity}
         onSave={saveDialog}
         onClose={() => setDialogMode(null)}
       />
       <InviteDialog isOpen={inviteOpen} onClose={() => setInviteOpen(false)} />
+      <CityDialog isOpen={cityOpen} current={selected?.city ?? homeCity} onSave={saveDateCity} onClose={() => setCityOpen(false)} />
     </>
   );
 
@@ -222,7 +252,7 @@ export function Planner({ membership }: { membership: Membership }) {
         isPhone={isPhone}
       />
       {errorBanner}
-      <Hero season={membership.seasonLabel} nextDate={nextDate} dates={dates} selected={selected} onSelect={selectDate} isPhone={isPhone} />
+      <Hero season={membership.seasonLabel} nextDate={nextDate} dates={withWeather} selected={selected} onSelect={selectDate} isPhone={isPhone} />
 
       <main className="planner">
         <div className="planner__inner">

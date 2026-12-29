@@ -15,6 +15,7 @@ interface Props {
   onChangeTime: () => void;
   onPlanAgain: () => void;
   onSendMessage: (body: string) => void;
+  onChooseCity: () => void;
 }
 
 const statusText: Record<Proposal['status'], string> = {
@@ -23,7 +24,7 @@ const statusText: Record<Proposal['status'], string> = {
   replaced: 'Replaced',
 };
 
-export function DateDetail({ date, partnerName, onToggleFavorite, onDelete, onAccept, onChangeTime, onPlanAgain, onSendMessage }: Props) {
+export function DateDetail({ date, partnerName, onToggleFavorite, onDelete, onAccept, onChangeTime, onPlanAgain, onSendMessage, onChooseCity }: Props) {
   const other = partnerName ?? 'your person';
   const waiting = date.proposals.find((p) => p.status === 'open');
 
@@ -47,7 +48,7 @@ export function DateDetail({ date, partnerName, onToggleFavorite, onDelete, onAc
         {date.place && <span className="meta__item">{date.place}</span>}
       </div>
 
-      <WeatherBox weather={date.weather} />
+      <WeatherBox weather={date.weather} onChooseCity={onChooseCity} />
 
       {date.status === 'confirmed' && (
         <div className="detail__actions">
