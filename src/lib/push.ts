@@ -68,6 +68,19 @@ export async function turnOffPush(): Promise<PushStatus> {
 }
 
 // Asks the notification function to tell the other person about something you just did.
-export function notifyPartner(type: 'message' | 'proposal' | 'accepted' | 'test', id?: string) {
+export function notifyPartner(type: 'message' | 'proposal' | 'accepted', id: string) {
   return supabase.functions.invoke('notify', { body: { type, id } }).catch(() => undefined);
+}
+
+// Sends a notification to your own devices and says what happened, so problems are visible.
+export async function sendTestNotification(): Promise<string> {
+  const { data, error } = await supabase.functions.invoke('notify', { body: { type: 'test' } });
+  if (error) {
+    const detail = await (error as { context?: Response }).context?.text?.().catch(() => '');
+    return `Couldn’t reach the notification service: ${detail || error.message}`;
+  }
+  const result = data as { devices: number; sent: number; failures: string[] };
+  if (result.sent > 0) return `Sent to ${result.sent} device${result.sent === 1 ? '' : 's'}. It should pop up in a few seconds.`;
+  if (result.devices === 0) return 'No devices are registered yet. Turn notifications off and on again.';
+  return `The phone’s notification service refused it: ${result.failures.join(' | ')}`;
 }

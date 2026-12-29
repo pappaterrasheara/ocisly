@@ -53,13 +53,14 @@ Deno.serve(async (req) => {
     if (!user) return json({ error: 'Sign in first' }, 401);
 
     if (body.type === 'test') {
-      const sent = await sendTo(user.id, {
-        title: 'Us, Planned ♡',
-        body: 'Notifications are on.',
-        url: '/',
-        tag: 'test',
-      });
-      return json({ sent });
+      const { data: subs } = await admin.from('push_subscriptions').select('id').eq('user_id', user.id);
+      const failures: string[] = [];
+      const sent = await sendTo(
+        user.id,
+        { title: 'Us, Planned ♡', body: 'Notifications are on.', url: '/', tag: 'test' },
+        failures,
+      );
+      return json({ devices: subs?.length ?? 0, sent, failures });
     }
 
     if (body.type === 'message') return json(await notifyMessage(user.id, body.id));
@@ -73,7 +74,7 @@ Deno.serve(async (req) => {
 
 // ---------- Sending ----------
 
-async function sendTo(userId: string, payload: Payload): Promise<number> {
+async function sendTo(userId: string, payload: Payload, failures: string[] = []): Promise<number> {
   const { data: subs } = await admin.from('push_subscriptions').select('id, endpoint, p256dh, auth').eq('user_id', userId);
   let sent = 0;
   for (const sub of subs ?? []) {
@@ -84,9 +85,14 @@ async function sendTo(userId: string, payload: Payload): Promise<number> {
       );
       sent++;
     } catch (error) {
+      const details = error as { statusCode?: number; body?: string; message?: string };
+      const reason = `${details.statusCode ?? 'no status'} ${details.body || details.message || String(error)}`.trim();
+      console.error('Push failed:', reason);
+      failures.push(reason);
       // The phone or browser turned notifications off or the app was removed: forget that subscription.
-      const status = (error as { statusCode?: number }).statusCode;
-      if (status === 404 || status === 410) await admin.from('push_subscriptions').delete().eq('id', sub.id);
+      if (details.statusCode === 404 || details.statusCode === 410) {
+        await admin.from('push_subscriptions').delete().eq('id', sub.id);
+      }
     }
   }
   return sent;

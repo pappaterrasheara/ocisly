@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { notifyPartner, pushStatus, turnOffPush, turnOnPush, type PushStatus } from '../lib/push';
+import { pushStatus, sendTestNotification, turnOffPush, turnOnPush, type PushStatus } from '../lib/push';
 
 interface Props {
   isOpen: boolean;
@@ -40,9 +40,9 @@ export function NotificationsDialog({ isOpen, userId, onClose }: Props) {
 
   const sendTest = async () => {
     setBusy(true);
-    await notifyPartner('test');
+    setNote('Sending…');
+    setNote(await sendTestNotification());
     setBusy(false);
-    setNote('Sent. It should pop up in a few seconds.');
   };
 
   return (
