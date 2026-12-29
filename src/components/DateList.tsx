@@ -5,13 +5,14 @@ import { StatusChip } from './StatusChip';
 
 interface Props {
   dates: PlannedDate[];
+  unreadIds: Set<string>;
   selectedId: string | null;
   showSelection: boolean;
   onSelect: (id: string) => void;
   onToggleFavorite: (id: string) => void;
 }
 
-export function DateList({ dates, selectedId, showSelection, onSelect, onToggleFavorite }: Props) {
+export function DateList({ dates, unreadIds, selectedId, showSelection, onSelect, onToggleFavorite }: Props) {
   return (
     <section className="date-list" aria-labelledby="date-list-title">
       <h2 id="date-list-title" className="section-title">Possible dates</h2>
@@ -34,7 +35,10 @@ export function DateList({ dates, selectedId, showSelection, onSelect, onToggleF
                     <span className="date-row__month">{formatMonthShort(date.startsAt)}</span>
                   </span>
                   <span className="date-row__text">
-                    <span className="date-row__title">{date.title}</span>
+                    <span className="date-row__title">
+                      {date.title}
+                      {unreadIds.has(date.id) && <span className="unread-dot" role="img" aria-label="New message" />}
+                    </span>
                     <span className="date-row__meta">
                       <StatusChip status={date.status} />
                       {formatTime(date.startsAt)}

@@ -1,6 +1,6 @@
 // Every read and write to the database goes through this file.
 import { supabase } from './supabase';
-import type { Membership, PlannedDate, Person, Turn } from '../types';
+import type { Membership, Message, PlannedDate, Person, Turn } from '../types';
 
 interface DateRow {
   id: string;
@@ -14,8 +14,9 @@ interface DateRow {
   proposals: ProposalRow[] | null;
 }
 
-interface MessageRow {
+export interface MessageRow {
   id: string;
+  date_id?: string;
   user_id: string;
   body: string;
   created_at: string;
@@ -44,6 +45,17 @@ function check<T>(result: { data: T; error: { message: string } | null }): T {
 const byCreatedAt = <T extends { created_at: string }>(rows: T[] | null) =>
   [...(rows ?? [])].sort((a, b) => a.created_at.localeCompare(b.created_at));
 
+export function toMessage(row: MessageRow, membership: Membership): Message {
+  const isMe = row.user_id === membership.me.userId;
+  return {
+    id: row.id,
+    fromMe: isMe,
+    name: isMe ? membership.me.displayName : membership.partner?.displayName ?? 'Someone',
+    body: row.body,
+    sentAt: row.created_at,
+  };
+}
+
 export function toPlannedDate(row: DateRow, membership: Membership): PlannedDate {
   const nameFor = (userId: string) =>
     userId === membership.me.userId ? membership.me.displayName : membership.partner?.displayName ?? 'Someone';
@@ -67,13 +79,7 @@ export function toPlannedDate(row: DateRow, membership: Membership): PlannedDate
     isFavorite: row.is_favorite,
     hasBeenDoneBefore: row.previous_date_id !== null,
     weather: null,
-    messages: byCreatedAt(row.messages).map((m) => ({
-      id: m.id,
-      fromMe: m.user_id === membership.me.userId,
-      name: nameFor(m.user_id),
-      body: m.body,
-      sentAt: m.created_at,
-    })),
+    messages: byCreatedAt(row.messages).map((m) => toMessage(m, membership)),
     proposals,
     turn,
   };
@@ -168,6 +174,6 @@ export async function acceptProposal(dateId: string) {
 
 export async function sendMessage(dateId: string, body: string): Promise<MessageRow> {
   return check(
-    await supabase.from('messages').insert({ date_id: dateId, body }).select('id, user_id, body, created_at').single(),
+    await supabase.from('messages').insert({ date_id: dateId, body }).select('id, date_id, user_id, body, created_at').single(),
   ) as MessageRow;
 }

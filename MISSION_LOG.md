@@ -42,9 +42,12 @@ Everything done so far and everything left, in order. Check boxes off as you go.
 - [x] Sent Luis the invite link
 - [ ] Luis created his account and joined
 
-## Phase 4: Discussion
+## Phase 4: Live updates
 
-- [ ] Messages show up live for both of us, no refresh needed
+- [ ] Ran `database/004_live_updates.sql`
+- [ ] Phase 4 code copied in
+- [ ] Messages, new dates and accepted times show up for both of us without refreshing
+- [ ] Pink dot on dates with messages I haven't read
 - [ ] Commit and push
 
 ## Phase 5: Weather

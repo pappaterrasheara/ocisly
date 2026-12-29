@@ -1057,3 +1057,16 @@
 .history__status--accepted {
   color: var(--confirmed);
 }
+
+/* ---------- Unread messages ---------- */
+
+.unread-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(244, 167, 185, 0.6);
+  vertical-align: middle;
+}

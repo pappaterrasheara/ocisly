@@ -3,6 +3,8 @@ import type { Filter, Membership, PlannedDate } from '../types';
 import * as api from '../lib/api';
 import { supabase } from '../lib/supabase';
 import { useMediaQuery } from '../hooks/useMediaQuery';
+import { useLiveUpdates } from '../hooks/useLiveUpdates';
+import { readSeen, writeSeen, type Seen } from '../lib/seen';
 import { Header } from './Header';
 import { Hero } from './Hero';
 import { DateList } from './DateList';
@@ -22,11 +24,23 @@ export function Planner({ membership }: { membership: Membership }) {
   const [phoneScreen, setPhoneScreen] = useState<'list' | 'detail'>('list');
   const [dialogMode, setDialogMode] = useState<DialogMode | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [seen, setSeen] = useState<Seen | null>(() => readSeen());
 
   const load = useCallback(async () => {
     try {
       const all = await api.listDates(membership);
       setDates(all);
+      // First time on this device: treat everything already there as read.
+      setSeen((current) => {
+        if (current) return current;
+        const start: Seen = {};
+        for (const d of all) {
+          const last = d.messages[d.messages.length - 1];
+          if (last) start[d.id] = last.sentAt;
+        }
+        writeSeen(start);
+        return start;
+      });
       setSelectedId((current) => current ?? all[0]?.id ?? null);
       setError('');
     } catch (err) {
@@ -82,12 +96,41 @@ export function Planner({ membership }: { membership: Membership }) {
     run(() => api.deleteDate(date.id));
   };
 
+  // Adds a message to its date unless it's already there (it can arrive both from sending and from the live update).
+  const addMessage = (row: api.MessageRow) =>
+    setDates((all) =>
+      all.map((d) =>
+        d.id !== row.date_id || d.messages.some((m) => m.id === row.id)
+          ? d
+          : { ...d, messages: [...d.messages, api.toMessage(row, membership)] },
+      ),
+    );
+
   const sendMessage = (date: PlannedDate, body: string) =>
     run(async () => {
-      const row = await api.sendMessage(date.id, body);
-      const message = { id: row.id, fromMe: true, name: membership.me.displayName, body: row.body, sentAt: row.created_at };
-      setDates((all) => all.map((d) => (d.id === date.id ? { ...d, messages: [...d.messages, message] } : d)));
+      addMessage({ ...(await api.sendMessage(date.id, body)), date_id: date.id });
     });
+
+  useLiveUpdates(membership.coupleId, { onMessage: addMessage, onChange: load });
+
+  // The open date counts as read, including messages that arrive while it's open.
+  const detailOpen = !!selected && (!isPhone || phoneScreen === 'detail');
+  const lastMessageAt = selected?.messages[selected.messages.length - 1]?.sentAt;
+  useEffect(() => {
+    if (!detailOpen || !selected || !lastMessageAt) return;
+    setSeen((current) => {
+      if (current && current[selected.id] && current[selected.id] >= lastMessageAt) return current;
+      const next = { ...(current ?? {}), [selected.id]: lastMessageAt };
+      writeSeen(next);
+      return next;
+    });
+  }, [detailOpen, selected?.id, lastMessageAt]);
+
+  const unreadIds = new Set(
+    dates
+      .filter((d) => d.messages.some((m) => !m.fromMe && (!seen?.[d.id] || m.sentAt > seen[d.id])))
+      .map((d) => d.id),
+  );
 
   const saveDialog = (values: DialogValues) => {
     const mode = dialogMode;
@@ -189,6 +232,7 @@ export function Planner({ membership }: { membership: Membership }) {
             <>
               <DateList
                 dates={visible}
+                unreadIds={unreadIds}
                 selectedId={selectedId}
                 showSelection={!isPhone}
                 onSelect={selectDate}
