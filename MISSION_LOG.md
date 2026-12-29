@@ -50,22 +50,26 @@ Everything done so far and everything left, in order. Check boxes off as you go.
 - [x] Pink dot on dates with messages I haven't read
 - [x] Commit and push
 
-## Phase 5: Weather
+## Phase 5: Weather ✓
 
-- [ ] Ran `database/005_weather_places.sql`
-- [ ] Phase 5 code copied in
+- [x] Ran `database/005_weather_places.sql`
+- [x] Phase 5 code copied in
+- [x] Real forecast for each date's city and hour; "Forecast not out yet" when it's too far away
+- [x] Forecast shown in the Add date form before sending
+- [x] Commit and push
 - [ ] Picked our home city (first city chosen on any date becomes it)
-- [ ] Real forecast for each date's city and hour; "Forecast not out yet" when it's too far away
-- [ ] Forecast shown in the Add date form before sending
-- [ ] Commit and push
 
 ## Phase 6: Phone app and notifications
 
-- [ ] Installable on the Home Screen with the ringed heart icon
-- [ ] Notifications for new proposals and new messages
-- [ ] Reminders the evening before (7 PM) and 2 hours before
-- [ ] Added to my Home Screen and Luis's
+- [ ] Phase 6 code copied in
+- [ ] Notification keys made (`npx web-push generate-vapid-keys`); public key in `.env.local` and Vercel
+- [ ] Ran `database/006_notifications.sql`
+- [ ] `notify` Edge Function deployed in Supabase, with "Verify JWT" turned off
+- [ ] Edge Function secrets added: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, CRON_SECRET
+- [ ] Ran `database/007_reminder_schedule.sql` with my CRON_SECRET pasted in
 - [ ] Commit and push
+- [ ] Added to my Home Screen, turned notifications on, test notification arrived
+- [ ] Luis added it to his Home Screen and turned notifications on
 
 ## Optional
 

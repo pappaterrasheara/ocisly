@@ -99,3 +99,10 @@ export const SignOutIcon = ({ size = 18 }: IconProps) => (
     <path d="M10 17l-5-5 5-5M5 12h11" />
   </svg>
 );
+
+export const BellIcon = ({ size = 18 }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...base}>
+    <path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" />
+    <path d="M10 20a2 2 0 0 0 4 0" />
+  </svg>
+);

@@ -13,7 +13,13 @@ import { DateDetail } from './DateDetail';
 import { DateDialog, type DialogMode, type DialogValues } from './DateDialog';
 import { InviteDialog } from './InviteDialog';
 import { CityDialog } from './CityDialog';
+import { NotificationsDialog } from './NotificationsDialog';
+import { notifyPartner } from '../lib/push';
 import { BackIcon, PlusIcon } from './Icons';
+
+// A tapped notification opens the app at /?date=<id>.
+const linkedDate = new URLSearchParams(window.location.search).get('date');
+if (linkedDate) window.history.replaceState(null, '', window.location.pathname);
 
 export function Planner({ membership }: { membership: Membership }) {
   const isPhone = useMediaQuery('(max-width: 899px)');
@@ -22,13 +28,14 @@ export function Planner({ membership }: { membership: Membership }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [phoneScreen, setPhoneScreen] = useState<'list' | 'detail'>('list');
+  const [selectedId, setSelectedId] = useState<string | null>(linkedDate);
+  const [phoneScreen, setPhoneScreen] = useState<'list' | 'detail'>(linkedDate ? 'detail' : 'list');
   const [dialogMode, setDialogMode] = useState<DialogMode | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [seen, setSeen] = useState<Seen | null>(() => readSeen());
   const [homeCity, setHomeCity] = useState<Place | null>(membership.homeCity);
   const [cityOpen, setCityOpen] = useState(false);
+  const [notifyOpen, setNotifyOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -117,7 +124,9 @@ export function Planner({ membership }: { membership: Membership }) {
 
   const sendMessage = (date: PlannedDate, body: string) =>
     run(async () => {
-      addMessage({ ...(await api.sendMessage(date.id, body)), date_id: date.id });
+      const row = await api.sendMessage(date.id, body);
+      addMessage({ ...row, date_id: date.id });
+      notifyPartner('message', row.id);
     });
 
   useLiveUpdates(membership.coupleId, { onMessage: addMessage, onChange: load });
@@ -148,6 +157,7 @@ export function Planner({ membership }: { membership: Membership }) {
       // A new time makes the date pending again until the other person accepts.
       run(async () => {
         await api.proposeTime(selected.id, values.startsAt);
+        notifyPartner('proposal', selected.id);
         await load();
       });
       return;
@@ -163,6 +173,7 @@ export function Planner({ membership }: { membership: Membership }) {
       if (!homeCity && values.city) await saveHomeCity(values.city);
       setDates((all) => [...all, created]);
       setSelectedId(created.id);
+      notifyPartner('proposal', created.id);
     });
   };
 
@@ -191,6 +202,7 @@ export function Planner({ membership }: { membership: Membership }) {
       onAccept={() =>
         run(async () => {
           await api.acceptProposal(selected.id);
+          notifyPartner('accepted', selected.id);
           await load();
         })
       }
@@ -211,6 +223,7 @@ export function Planner({ membership }: { membership: Membership }) {
         onClose={() => setDialogMode(null)}
       />
       <InviteDialog isOpen={inviteOpen} onClose={() => setInviteOpen(false)} />
+      <NotificationsDialog isOpen={notifyOpen} userId={membership.me.userId} onClose={() => setNotifyOpen(false)} />
       <CityDialog isOpen={cityOpen} current={selected?.city ?? homeCity} onSave={saveDateCity} onClose={() => setCityOpen(false)} />
     </>
   );
@@ -249,6 +262,7 @@ export function Planner({ membership }: { membership: Membership }) {
         showInvite={!membership.partner}
         onInvite={() => setInviteOpen(true)}
         onSignOut={() => supabase.auth.signOut()}
+        onNotifications={() => setNotifyOpen(true)}
         isPhone={isPhone}
       />
       {errorBanner}

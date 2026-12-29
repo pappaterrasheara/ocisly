@@ -1133,3 +1133,20 @@
 .dialog__weather--warning {
   color: var(--pending);
 }
+
+/* ---------- Notifications ---------- */
+
+.steps__list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--body);
+  font-size: 15px;
+}
+
+.steps__list strong {
+  color: var(--text);
+  font-weight: 600;
+}

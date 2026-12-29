@@ -1,5 +1,5 @@
 import type { Filter } from '../types';
-import { InviteIcon, PlusIcon, SignOutIcon } from './Icons';
+import { BellIcon, InviteIcon, PlusIcon, SignOutIcon } from './Icons';
 import { LogoMark } from './LogoMark';
 
 interface Props {
@@ -10,6 +10,7 @@ interface Props {
   showInvite: boolean;
   onInvite: () => void;
   onSignOut: () => void;
+  onNotifications: () => void;
   isPhone: boolean;
 }
 
@@ -19,7 +20,7 @@ const filters: { id: Filter; label: string }[] = [
   { id: 'all', label: 'All' },
 ];
 
-export function Header({ filter, counts, onFilterChange, onAddDate, showInvite, onInvite, onSignOut, isPhone }: Props) {
+export function Header({ filter, counts, onFilterChange, onAddDate, showInvite, onInvite, onSignOut, onNotifications, isPhone }: Props) {
   const filterButtons = (
     <nav className="filters" aria-label="Filter dates">
       {filters.map((f) => (
@@ -55,6 +56,9 @@ export function Header({ filter, counts, onFilterChange, onAddDate, showInvite, 
               <PlusIcon /> Add date
             </button>
           )}
+          <button type="button" className="icon-button" aria-label="Notifications" title="Notifications" onClick={onNotifications}>
+            <BellIcon />
+          </button>
           <button type="button" className="icon-button" aria-label="Sign out" title="Sign out" onClick={onSignOut}>
             <SignOutIcon />
           </button>
